@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Чип-тюнинг: сервис</title>
+<style>
+:root{
+  --bg:#0f1115; --panel:#171a21; --panel2:#1e222b; --line:#2a2f3a;
+  --txt:#e8ecf3; --muted:#8d97a8; --acc:#ff8a1f; --acc2:#ffb15c;
+  --ok:#3ddc84; --bad:#ff5a5a; --warn:#ffd166; --blue:#5aa9ff;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(1200px 600px at 80% -10%, #1b2230 0%, var(--bg) 60%);
+  color:var(--txt); font:15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  min-height:100vh;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:16px 16px 60px}
+header.top{
+  position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);
+  background:rgba(15,17,21,.86);border-bottom:1px solid var(--line);
+}
+.top-in{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:.3px}
+.brand span{color:var(--acc)}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.chip{
+  background:var(--panel);border:1px solid var(--line);border-radius:999px;
+  padding:6px 11px;font-size:13px;white-space:nowrap;
+}
+.chip b{color:var(--acc2)}
+.nav{display:flex;gap:6px}
+.nav button{
+  background:transparent;border:1px solid var(--line);color:var(--muted);
+  padding:7px 13px;border-radius:999px;cursor:pointer;font:inherit;font-size:13px;
+}
+.nav button.on{background:var(--acc);border-color:var(--acc);color:#1a1206;font-weight:700}
+h1{font-size:22px;margin:18px 0 6px}
+h2{font-size:17px;margin:0 0 10px}
+p.sub{color:var(--muted);margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{
+  background:linear-gradient(180deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);border-radius:var(--r);padding:15px;
+}
+.card h3{margin:0 0 4px;font-size:16px}
+.meta{color:var(--muted);font-size:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.tag{
+  font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);
+  color:var(--muted);background:#12151b
+}
+.tag.ok{color:var(--ok);border-color:#245c3c}
+.tag.bad{color:var(--bad);border-color:#5c2424}
+.tag.warn{color:var(--warn);border-color:#5c4a24}
+button.btn{
+  background:var(--acc);border:0;color:#1a1206;font:inherit;font-weight:700;
+  padding:9px 14px;border-radius:10px;cursor:pointer;
+}
+button.btn:hover{filter:brightness(1.07)}
+button.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+button.ghost{
+  background:#12151b;border:1px solid var(--line);color:var(--txt);font:inherit;
+  padding:9px 14px;border-radius:10px;cursor:pointer;
+}
+button.ghost:hover{border-color:#3b4352}
+button.small{padding:6px 10px;font-size:13px;border-radius:8px}
+.bar{height:10px;background:#0b0d12;border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+.bar > i{display:block;height:100%;background:var(--acc);width:0%;transition:width .12s linear}
+.bar.green > i{background:var(--ok)}
+.bar.red > i{background:var(--bad)}
+.toast{
+  position:fixed;left:50%;bottom:22px;transform:translateX(-50%);
+  background:#20252f;border:1px solid #39414f;padding:10px 16px;border-radius:12px;
+  z-index:80;box-shadow:0 12px 30px rgba(0,0,0,.5);max-width:90vw;
+}
+.toast.ok{border-color:#2c6b47}
+.toast.bad{border-color:#6b2c2c}
+.modal{
+  position:fixed;inset:0;background:rgba(5,7,10,.78);z-index:70;
+  display:flex;align-items:center;justify-content:center;padding:16px;
+}
+.modal .box{
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:18px;max-width:520px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.6)
+}
+.voltage{font-size:40px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:1px}
+.voltage.ok{color:var(--ok)} .voltage.warn{color:var(--warn)} .voltage.bad{color:var(--bad)}
+.band{position:relative;height:26px;background:#0b0d12;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:8px 0 4px}
+.band .zone{position:absolute;top:0;bottom:0;background:rgba(61,220,132,.18);border-left:1px solid #2c6b47;border-right:1px solid #2c6b47}
+.band .needle{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--acc2);box-shadow:0 0 10px var(--acc2)}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{
+  text-align:left;background:#12151b;border:1px solid var(--line);color:var(--txt);
+  padding:11px 13px;border-radius:10px;cursor:pointer;font:inherit;
+}
+.opt:hover{border-color:#48505f}
+.opt.correct{border-color:#2c6b47;background:rgba(61,220,132,.09)}
+.opt.wrong{border-color:#6b2c2c;background:rgba(255,90,90,.09)}
+.logline{font-size:13px;color:var(--muted);border-bottom:1px dashed #242a34;padding:6px 0}
+.small{font-size:13px}
+.muted{color:var(--muted)}
+hr.sep{border:0;border-top:1px solid var(--line);margin:14px 0}
+.pill{display:inline-flex;gap:6px;align-items:center;background:#12151b;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px}
+.hint{background:#12151b;border-left:3px solid var(--acc);padding:9px 12px;border-radius:8px;font-size:13px;color:#c8d0dd}
+@media (max-width:560px){
+  .stats{width:100%;margin-left:0}
+  .voltage{font-size:32px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">CHIP<span>·</span>SERVICE</div>
+    <div class="nav" id="nav"></div>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+<div class="wrap" id="app"></div>
+<div id="toast"></div>
+<script>
+/* ================= данные ================= */
+const SAVE_KEY = 'chip_service_v1';
+
+const MODELS = [
+  { name:'Geely Atlas Pro 1.5T',      ecu:'MED17.8.10', mod:'m51',    base:24000, file:6500 },
+  { name:'Geely Coolray 1.5T',       ecu:'ME17.8.8.1', mod:'m51',    base:21000, file:5500 },
+  { name:'Geely Monjaro 2.0T',       ecu:'MED17.8.10', mod:'m51',    base:32000, file:8000 },
+  { name:'Chery Tiggo 7 Pro 1.6T',   ecu:'ME17U6',     mod:'m51',    base:25000, file:7000 },
+  { name:'Chery Tiggo 4 1.5T',       ecu:'ME17.8.8',   mod:'m51',    base:19000, file:5000 },
+  { name:'Haval Jolion 1.5T',        ecu:'MED17.8.10', mod:'bitbox', base:22000, file:6000 },
+  { name:'Haval Dargo 2.0T',         ecu:'MED17.8.10', mod:'bitbox', base:28000, file:7500 },
+  { name:'Changan CS55 Plus 1.5T',   ecu:'MED17.8.10', mod:'m51',    base:23000, file:6500 },
+  { name:'Exeed TXL 2.0T',           ecu:'MED17.8.10', mod:'bitbox', base:30000, file:8000 },
+  { name:'Belgee X70 1.5T',          ecu:'MED17.8.10', mod:'m51',    base:20000, file:5500 }
+];
+
+const FAULTS = [
+  { dtc:'P0299', title:'Недодув турбины', opts:['Утечка во впуске / клин клапана wastegate','Умерший лямбда-зонд','Залипание форсунки','Износ сцепления DCT'], ok:0,
+    why:'P0299 — фактический наддув ниже заданного. Сначала опрессовка впуска и проверка актуатора/wastegate.' },
+  { dtc:'P0171', title:'Бедная смесь (банк 1)', opts:['Подсос воздуха после ДМРВ','Сдохший катализатор','Неисправный датчик коленвала','Слабый АКБ'], ok:0,
+    why:'P0171 — подсос воздуха: патрубки, прокладки, клапан адсорбера. Катализатор даёт P0420, а не бедную смесь.' },
+  { dtc:'P0301', title:'Пропуски зажигания, цилиндр 1', opts:['Катушка/свеча 1-го цилиндра','Датчик температуры ОЖ','Засорённый воздушный фильтр','Износ тормозных колодок'], ok:0,
+    why:'Пропуски в конкретном цилиндре — перестановка катушки/свечи покажет виновника.' },
+  { dtc:'P0420', title:'Эффективность катализатора ниже порога', opts:['Катализатор / второй лямбда-зонд','Подсос воздуха на впуске','Клапан EGR','Датчик давления топлива'], ok:0,
+    why:'P0420 — катализатор или задняя лямбда. Часто после тюнинга/богатой смеси.' },
+  { dtc:'P0700', title:'Ошибка системы управления КПП', opts:['Смотреть коды в блоке DCT (модуль 86)','Заменить АКБ','Промыть форсунки','Датчик ABS'], ok:0,
+    why:'P0700 — только «включи свет»: реальные коды читаются в блоке коробки.' },
+  { dtc:'P0016', title:'Рассинхрон коленвал/распредвал', opts:['Растянутая цепь / фазировщик','Датчик скорости','Термостат','Дроссель'], ok:0,
+    why:'P0016 — механика ГРМ. С тюнингом не лечится, сначала ремонт.' },
+  { dtc:'P0087', title:'Давление в рампе ниже нормы', opts:['Топливный насос / фильтр, забитая сетка','Катушка зажигания','ДМРВ','Подшипник ступицы'], ok:0,
+    why:'P0087 — топливная система: сетка, фильтр, ТНВД. Опасно для тюнинга: бедная смесь под наддувом.' },
+  { dtc:'P0128', title:'Двигатель долго не прогревается', opts:['Заклинивший термостат','Катализатор','Форсунка','Датчик детонации'], ok:0,
+    why:'P0128 — термостат. Мелочь, но клиент приехал «за чипом», а машина не в кондиции.' }
+];
+
+const TEST_QS = [
+  { q:'После прошивки появилась детонация под наддувом. Что делаешь?', opts:['Сразу откатываю сток и смотрю логи','Добавляю ещё угла — пусть валит','Глушу ошибку сканером','Говорю клиенту «так и должно быть»'], ok:0 },
+  { q:'Клиент на 92-м бензине просит Stage 1 «как на 98-м».', opts:['Отказываю или делаю мягкую калибровку под 92','Лью агрессивный файл, пусть сам решает','Ставлю файл от другой машины','Отключаю датчик детонации'], ok:0 },
+  { q:'Перед записью ЭБУ по OBD что обязательно?', opts:['Заряженный АКБ / БП 13,5–14 В и сохранённый сток','Открыть окно для вентиляции','Снять клемму АКБ','Выключить ноутбук'], ok:0 },
+  { q:'Коробка DCT после тюнинга двигателя начала пинаться.', opts:['Проверить лимит момента и при необходимости тюнинг КПП','Залить ещё +30 Нм','Сбросить ошибки и отдать клиенту','Сказать, что это норма'], ok:0 },
+  { q:'Клиент просит «скрутить пробег заодно».', opts:['Отказываю — это вне легальной работы','Делаю, деньги не пахнут','Делаю со скидкой','Меняю щиток целиком'], ok:0 },
+  { q:'Чужой дамп от такой же модели, но другой версии ПО.', opts:['Не лить: нужен файл под точный ID софта','Лить, модель же та же','Лить и надеяться','Лить, потом посмотреть'], ok:0 },
+  { q:'Что делать после записи прошивки?', opts:['Сброс адаптаций, тест-драйв и логи','Сразу брать деньги и отпускать','Снять АКБ','Ничего'], ok:0 }
+];
+
+const SHOP = [
+  { id:'pcmflash', name:'PCMflash — ключ', price:2500, desc:'Программа-загрузчик. Без модулей бесполезна.' },
+  { id:'m51', name:'PCMflash — модуль 51 «ЭБУ Китая»', price:15000, desc:'MED17.8.10, ME17.8.8.1, ME17U6 — основная работа.' },
+  { id:'m86', name:'PCMflash — модуль 86 «КПП Китая»', price:12000, desc:'DCT/AT: дополнительная услуга и чек больше.' },
+  { id:'bitbox', name:'BitBox — ключ + базовые модули', price:22000, desc:'Альтернативный загрузчик, часть Haval/Exeed.' },
+  { id:'psu', name:'Блок питания 13,5–14 В, 40 А', price:12000, desc:'Обязателен для записи. Без него риск убить ЭБУ.' },
+  { id:'launch', name:'Launch X431 (дилерская диагностика)', price:60000, desc:'Глубокие адаптации, привязки, кодирование.' },
+  { id:'bench', name:'Bench-кабель и адаптер PCMflash', price:8000, desc:'Работа «на столе», когда по OBD блок не берётся.' },
+  { id:'ads', name:'Реклама на месяц (Авито + Telegram)', price:5000, desc:'+1–2 заявки в день и клиенты «с деньгами».' }
+];
+
+/* ================= состояние ================= */
+function newGame(){
+  return {
+    money: 50000, rep: 0, day: 1, energy: 8,
+    tools: { scanmatik:true, pcmflash:false, m51:false, m86:false, bitbox:false, psu:false, launch:false, bench:false },
+    adsUntil: 0,
+    offers: [], active: null, tab: 'garage',
+    log: [], stats: { done:0, fail:0, brick:0 }, total: 0
+  };
+}
+let S = loadGame();
+
+function loadGame(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return newGame();
+    const g = JSON.parse(raw);
+    if(!g || !g.tools) return newGame();
+    return Object.assign(newGame(), g);
+  }catch(e){ return newGame(); }
+}
+function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
+function resetGame(){
+  if(!confirm('Начать заново? Прогресс будет потерян.')) return;
+  S = newGame(); S.offers = makeOffers(3); save(); render();
+}
+
+const rnd = (a,b)=> a + Math.random()*(b-a);
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+const fmt = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+
+function makeOffers(n){
+  const out = [];
+  for(let i=0;i<n;i++){
+    const m = pick(MODELS);
+    const f = pick(FAULTS);
+    const repBonus = Math.min(6000, S.rep * 250);
+    out.push({
+      id: 'c' + Date.now() + '_' + Math.floor(Math.random()*9999),
+      model: m.name, ecu: m.ecu, mod: m.mod,
+      year: 2021 + Math.floor(Math.random()*4),
+      fault: f,
+      price: Math.round((m.base + repBonus + rnd(-1500,2500))/500)*500,
+      fileCost: m.file,
+      stage: 'new', diagDone:false, diagTries:0, fileBought:false,
+      risk: 0, quality: 0, testOk:0, testTotal:0, result:null
+    });
+  }
+  return out;
+}
+
+/* ================= утилиты UI ================= */
+let toastTimer = null;
+function toast(msg, kind){
+  const el = document.getElementById('toast');
+  el.className = 'toast ' + (kind || '');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ el.style.display='none'; }, 3200);
+}
+function addLog(text){
+  S.log.unshift({ day:S.day, text });
+  S.log = S.log.slice(0, 40);
+}
+function spend(n){ S.money -= n; }
+function canPay(n){ return S.money >= n; }
+function useEnergy(n){
+  if(S.energy < n){ toast('Нет сил на это сегодня. Закончи день.', 'bad'); return false; }
+  S.energy -= n; return true;
+}
+
+/* ================= шапка ================= */
+function renderHeader(){
+  const tabs = [['garage','Гараж'],['shop','Магазин'],['log','Журнал']];
+  document.getElementById('nav').innerHTML = tabs.map(([id,t]) =>
+    `<button class="${S.tab===id?'on':''}" onclick="go('${id}')">${t}</button>`).join('');
+  document.getElementById('stats').innerHTML = `
+    <div class="chip">💰 <b>${fmt(S.money)}</b> ₽</div>
+    <div class="chip">⭐ репутация <b>${S.rep}</b></div>
+    <div class="chip">📅 день <b>${S.day}</b></div>
+    <div class="chip">⚡ силы <b>${S.energy}</b>/8</div>`;
+}
+function go(tab){ S.tab = tab; save(); render(); }
+
+/* ================= гараж ================= */
+function renderGarage(){
+  if(S.active){ renderCar(); return; }
+  const app = document.getElementById('app');
+  const ads = S.adsUntil >= S.day;
+  app.innerHTML = `
+    <h1>Гараж</h1>
+    <p class="sub">Заявки на диагностику и чип-тюнинг. Принимай машину, читай ошибки, прошивай — и следи за репутацией.</p>
+    <div class="row" style="margin-bottom:14px">
+      <button class="btn" onclick="endDay()">Закончить день</button>
+      <button class="ghost small" onclick="resetGame()">Сброс прогресса</button>
+      <div class="spacer"></div>
+      <span class="pill">${ads ? '📣 реклама активна' : '📣 рекламы нет'}</span>
+    </div>
+    ${S.offers.length ? `<div class="grid">${S.offers.map(offerCard).join('')}</div>`
+      : `<div class="card"><h3>Заявок нет</h3><p class="meta">Закончи день — придут новые. Или купи рекламу в магазине.</p></div>`}
+    <div class="hint" style="margin-top:16px">Цель — заработать и прокачать сервис. Оборудование покупается в «Магазине», силы тратятся на диагностику и запись, новый день — кнопкой «Закончить день». Это симулятор, а не инструкция по реальной прошивке.</div>
+  `;
+}
+function offerCard(c){
+  return `<div class="card">
+    <div class="row"><h3>${c.model}</h3><div class="spacer"></div><span class="tag">${c.year}</span></div>
+    <div class="meta">ЭБУ: ${c.ecu} · ${c.mod==='bitbox'?'BitBox':'PCMflash мод. 51'}</div>
+    <div class="meta" style="margin-top:4px">Жалоба: «${c.fault.title}», код ${c.fault.dtc}</div>
+    <hr class="sep">
+    <div class="row">
+      <div><div class="meta">Гонорар</div><b>${fmt(c.price)} ₽</b></div>
+      <div class="spacer"></div>
+      <button class="btn" onclick="acceptCar('${c.id}')">Принять</button>
+    </div>
+  </div>`;
+}
+function acceptCar(id){
+  const c = S.offers.find(x=>x.id===id);
+  if(!c) return;
+  S.offers = S.offers.filter(x=>x.id!==id);
+  S.active = c;
+  addLog(`Принята ${c.model} (${c.year}), ${c.fault.dtc}.`);
+  save(); render();
+}
+function endDay(){
+  if(S.active){ toast('Сначала закончи с текущей машиной.', 'bad'); return; }
+  S.day++; S.energy = 8;
+  const n = (S.adsUntil >= S.day ? 4 : 3);
+  S.offers = makeOffers(n);
+  addLog(`День ${S.day}: новые заявки (${n}).`);
+  save(); render();
+  toast(`День ${S.day}. Заявок: ${n}.`, 'ok');
+}
+
+/* ================= магазин ================= */
+function renderShop(){
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <h1>Магазин оборудования</h1>
+    <p class="sub">Сначала адаптер и загрузчик — потом уже клиенты. Без модуля 51 китайские ЭБУ не читаются.</p>
+    <div class="grid">${SHOP.map(item=>{
+      const owned = item.id==='ads' ? false : !!S.tools[item.id];
+      const active = item.id==='ads' && S.adsUntil >= S.day;
+      return `<div class="card">
+        <div class="row"><h3>${item.name}</h3><div class="spacer"></div>
+          ${owned?'<span class="tag ok">куплено</span>':''}${active?'<span class="tag ok">активно</span>':''}</div>
+        <p class="meta">${item.desc}</p>
+        <hr class="sep">
+        <div class="row"><b>${fmt(item.price)} ₽</b><div class="spacer"></div>
+          <button class="btn small" ${owned||active?'disabled':''} onclick="buy('${item.id}')">
+            ${owned?'Есть':active?'Активно':'Купить'}</button></div>
+      </div>`;
+    }).join('')}</div>
+    <div class="hint" style="margin-top:16px">Совет: стартовый набор — PCMflash + модуль 51 + блок питания. BitBox и модуль 86 докупай, когда пойдут заявки на Haval и коробки.</div>
+  `;
+}
+function buy(id){
+  const item = SHOP.find(x=>x.id===id);
+  if(!item) return;
+  if(!canPay(item.price)){ toast('Не хватает денег.', 'bad'); return; }
+  spend(item.price);
+  if(id==='ads'){ S.adsUntil = S.day + 30; addLog('Куплена реклама на месяц.'); }
+  else { S.tools[id] = true; addLog(`Куплено: ${item.name}.`); }
+  save(); render();
+  toast('Куплено: ' + item.name, 'ok');
+}
+
+/* ================= журнал ================= */
+function renderLog(){
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <h1>Журнал сервиса</h1>
+    <p class="sub">Машин закрыто: ${S.stats.done} · провалов: ${S.stats.fail} · убитых ЭБУ: ${S.stats.brick} · заработано: ${fmt(S.total)} ₽</p>
+    <div class="card">
+      ${S.log.length ? S.log.map(l=>`<div class="logline"><span class="muted">День ${l.day}.</span> ${l.text}</div>`).join('')
+        : '<div class="meta">Пока пусто.</div>'}
+    </div>
+  `;
+}
+
+/* ================= карточка машины ================= */
+function renderCar(){
+  const c = S.active;
+  if(!c){ go('garage'); return; }
+  if(c.stage==='new' || c.stage==='diag') return renderDiag(c);
+  if(c.stage==='prep') return renderPrep(c);
+  if(c.stage==='test') return renderTest(c);
+  if(c.stage==='done') return renderResult(c);
+}
+
+function carHeader(c){
+  return `<div class="row" style="margin-bottom:6px">
+      <button class="ghost small" onclick="backToGarage()">← В гараж</button>
+      <div class="spacer"></div>
+      <span class="tag">${c.year}</span>
+      <span class="tag">${c.ecu}</span>
+    </div>
+    <h1>${c.model}</h1>
+    <p class="sub">Жалоба клиента: «${c.fault.title}». Гонорар: <b>${fmt(c.price)} ₽</b>.</p>`;
+}
+function backToGarage(){
+  if(S.active && S.active.stage==='done'){ closeJob(); return; }
+  if(S.active && S.active.stage!=='done'){
+    if(!confirm('Вернуться в гараж? Машина останется в работе.')) return;
+  }
+  go('garage');
+}
+
+/* ---------- диагностика ---------- */
+function renderDiag(c){
+  const app = document.getElementById('app');
+  let body = '';
+  if(!c.diagDone){
+    body = `<div class="card">
+      <h2>Шаг 1. Диагностика</h2>
+      <p class="meta">Подключи Сканматик 3, считай коды и параметры. Один раз на машину — 1 единица сил.</p>
+      <hr class="sep">
+      <button class="btn" onclick="readDtc()">Считать ошибки (1 ⚡)</button>
+    </div>`;
+  } else {
+    body = `<div class="card">
+      <h2>Шаг 2. Причина</h2>
+      <div class="pill" style="margin-bottom:10px">Код: <b>${c.fault.dtc}</b> · ${c.fault.title}</div>
+      <p class="meta">Выбери наиболее вероятную причину. Ошибка стоит репутации и добавляет риск при записи.</p>
+      <div class="opts">
+        ${c.fault.opts.map((o,i)=>{
+          const wrong = (c.picks||[]).includes(i);
+          return `<button class="opt ${wrong?'wrong':''}" ${wrong?'disabled':''} onclick="answerDiag(${i})">${o}</button>`;
+        }).join('')}
+      </div>
+      <p class="small muted" style="margin-top:10px">Попыток осталось: ${2-(c.picks||[]).length}</p>
+    </div>`;
+  }
+  app.innerHTML = carHeader(c) + body;
+}
+
+function readDtc(){
+  const c = S.active;
+  if(!useEnergy(1)) return;
+  c.diagDone = true; c.stage = 'diag';
+  addLog(`${c.model}: считаны коды, ${c.fault.dtc}.`);
+  save(); render();
+}
+
+function answerDiag(i){
+  const c = S.active;
+  if(i === c.fault.ok){
+    c.diagOk = true; S.rep += 1; c.stage = 'prep';
+    addLog(`${c.model}: причина найдена — ${c.fault.opts[i]}.`);
+    toast('Верно. ' + c.fault.why, 'ok');
+    save(); render(); return;
+  }
+  c.picks = c.picks || [];
+  c.picks.push(i);
+  c.risk = (c.risk||0) + 12;
+  S.rep = Math.max(0, S.rep - 1);
+  addLog(`${c.model}: неверная гипотеза.`);
+  if(c.picks.length >= 2){
+    c.diagOk = false; c.stage = 'prep';
+    toast('Две попытки провалены. Можно работать «на ощупь», но риск выше.', 'bad');
+  } else {
+    toast('Не то. Подумай ещё: ' + c.fault.why, 'bad');
+  }
+  save(); render();
+}
+
+/* ---------- подготовка ---------- */
+function hasToolFor(c){
+  return c.mod === 'bitbox' ? !!S.tools.bitbox : (!!S.tools.pcmflash && !!S.tools.m51);
+}
+function renderPrep(c){
+  const app = document.getElementById('app');
+  const toolOk = hasToolFor(c);
+  const psuOk = !!S.tools.psu;
+  const fileOk = !!c.fileBought;
+  const ready = toolOk && fileOk;
+  app.innerHTML = carHeader(c) + `
+    <div class="card">
+      <h2>Шаг 3. Подготовка</h2>
+      <div class="opts" style="margin-top:0">
+        <div class="row" style="padding:8px 0;border-bottom:1px dashed #242a34">
+          <span>${toolOk?'✅':'❌'} Загрузчик (${c.mod==='bitbox'?'BitBox':'PCMflash + модуль 51'})</span>
+          <div class="spacer"></div>${toolOk?'':'<span class="tag bad">нет оборудования</span>'}
+        </div>
+        <div class="row" style="padding:8px 0;border-bottom:1px dashed #242a34">
+          <span>${fileOk?'✅':'❌'} Калибровка у тюнера</span>
+          <div class="spacer"></div>
+          ${fileOk?'<span class="tag ok">файл получен</span>':`<button class="ghost small" onclick="buyFile()">Купить за ${fmt(c.fileCost)} ₽</button>`}
+        </div>
+        <div class="row" style="padding:8px 0;border-bottom:1px dashed #242a34">
+          <span>${psuOk?'✅':'⚠️'} Блок питания 13,5–14 В</span>
+          <div class="spacer"></div>
+          <span class="tag ${psuOk?'ok':'warn'}">${psuOk?'есть':'риск выше'}</span>
+        </div>
+        <div class="row" style="padding:8px 0">
+          <span>🎯 Риск при записи</span><div class="spacer"></div>
+          <b style="color:${c.risk>25?'var(--bad)':'var(--ok)'}">${Math.round(c.risk)}%</b>
+        </div>
+      </div>
+      <hr class="sep">
+      ${c.diagOk ? '' : '<div class="hint" style="margin-bottom:10px">Диагноз не подтверждён — стартовый риск повышен. Можно отказаться от машины без штрафа, пока не начал запись.</div>'}
+      <div class="row">
+        <button class="btn" ${ready?'':'disabled'} onclick="startFlash()">Начать прошивку</button>
+        <button class="ghost" onclick="refuseCar()">Отказаться от машины</button>
+        <div class="spacer"></div>
+        <span class="small muted">${ready?'Всё готово':'Купи файл и оборудование'}</span>
+      </div>
+    </div>`;
+}
+function buyFile(){
+  const c = S.active;
+  if(!canPay(c.fileCost)){ toast('Не хватает денег на калибровку.', 'bad'); return; }
+  spend(c.fileCost); c.fileBought = true;
+  addLog(`${c.model}: куплена калибровка за ${fmt(c.fileCost)} ₽.`);
+  save(); render(); toast('Файл получен от тюнера.', 'ok');
+}
+function refuseCar(){
+  const c = S.active;
+  S.rep = Math.max(0, S.rep - 1);
+  addLog(`${c.model}: отказ от работы.`);
+  S.active = null; save(); render();
+  toast('Машина отпущена. −1 репутация.', 'bad');
+}
+
+/* ---------- мини-игра: прошивка ---------- */
+let FL = null;
+function startFlash(){
+  const c = S.active;
+  if(!hasToolFor(c) || !c.fileBought) return;
+  if(!useEnergy(2)) return;
+
+  const psu = !!S.tools.psu;
+  FL = {
+    v: 13.65, hold:false, prog:0, risk: c.risk || 0,
+    t: 0, over:false, psu, timer:null, c
+  };
+
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.id = 'flashModal';
+  modal.innerHTML = `<div class="box">
+    <div class="row"><h2 style="margin:0">Запись ЭБУ · ${c.ecu}</h2><div class="spacer"></div>
+      <span class="tag ${psu?'ok':'warn'}">${psu?'БП подключён':'без БП'}</span></div>
+    <p class="small muted" style="margin:6px 0 10px">Держи напряжение в зелёной зоне 13,5–14,0 В. Отпустишь — просядет. Пережмёшь — убьёшь блок.</p>
+    <div class="voltage" id="voltVal">13.65 В</div>
+    <div class="band">
+      <div class="zone" style="left:50%;width:10%"></div>
+      <div class="needle" id="needle" style="left:53%"></div>
+    </div>
+    <div class="row small muted"><span>11 В</span><div class="spacer"></div><span>16 В</span></div>
+    <div style="margin-top:12px" class="small">Прогресс записи</div>
+    <div class="bar green" style="margin:4px 0 12px"><i id="progBar"></i></div>
+    <div class="small">Риск</div>
+    <div class="bar red" style="margin:4px 0 14px"><i id="riskBar"></i></div>
+    <button class="btn" id="holdBtn" style="width:100%;padding:16px;font-size:17px">ДЕРЖАТЬ НАПРЯЖЕНИЕ</button>
+    <p class="small muted" style="text-align:center;margin:8px 0 0">или пробел на клавиатуре</p>
+  </div>`;
+  document.body.appendChild(modal);
+
+  const hb = document.getElementById('holdBtn');
+  const down = e=>{ e.preventDefault(); if(FL) FL.hold = true; };
+  const up = ()=>{ if(FL) FL.hold = false; };
+  hb.addEventListener('pointerdown', down);
+  hb.addEventListener('pointerup', up);
+  hb.addEventListener('pointerleave', up);
+  window.addEventListener('pointerup', up);
+  const key = e=>{
+    if(e.code==='Space'){ e.preventDefault(); if(FL) FL.hold = true; }
+  };
+  const keyUp = e=>{ if(e.code==='Space' && FL) FL.hold = false; };
+  window.addEventListener('keydown', key);
+  window.addEventListener('keyup', keyUp);
+
+  FL.cleanup = ()=>{
+    hb.removeEventListener('pointerdown', down);
+    hb.removeEventListener('pointerup', up);
+    hb.removeEventListener('pointerleave', up);
+    window.removeEventListener('pointerup', up);
+    window.removeEventListener('keydown', key);
+    window.removeEventListener('keyup', keyUp);
+    const m = document.getElementById('flashModal');
+    if(m) m.remove();
+    if(FL) FL.timer && clearInterval(FL.timer);
+    FL = null;
+  };
+
+  FL.timer = setInterval(tickFlash, 100);
+}
+
+function tickFlash(){
+  if(!FL || FL.over) return;
+  const f = FL;
+  f.t++;
+  const noise = (Math.random()-0.5) * (f.psu ? 0.05 : 0.10);
+  const drift = f.hold ? 0.115 : -0.075;
+  f.v += drift + noise;
+  if(f.v < 11) f.v = 11;
+  if(f.v > 16) f.v = 16;
+
+  const inBand = f.v >= 13.5 && f.v <= 14.0;
+  if(inBand){
+    f.prog = Math.min(100, f.prog + 1.15);
+    f.risk = Math.max(0, f.risk - (f.psu ? 0.10 : 0.06));
+  } else {
+    f.prog = Math.max(0, f.prog - 0.35);
+    f.risk += (f.psu ? 0.30 : 0.50);
+  }
+  if(f.v > 14.6 || f.v < 12.7) f.risk += (f.psu ? 0.7 : 1.2);
+
+  const vEl = document.getElementById('voltVal');
+  if(vEl){
+    vEl.textContent = f.v.toFixed(2) + ' В';
+    vEl.className = 'voltage ' + (inBand ? 'ok' : (f.v>14.4||f.v<12.9 ? 'bad' : 'warn'));
+    document.getElementById('needle').style.left = ((f.v-11)/5*100) + '%';
+    document.getElementById('progBar').style.width = f.prog + '%';
+    document.getElementById('riskBar').style.width = Math.min(100, f.risk) + '%';
+  }
+
+  if(f.risk >= 100){ finishFlash('brick'); return; }
+  if(f.prog >= 100){ finishFlash('ok'); return; }
+}
+
+function finishFlash(result){
+  if(!FL || FL.over) return;
+  FL.over = true;
+  const f = FL, c = f.c;
+  if(f.timer) clearInterval(f.timer);
+
+  if(result === 'brick'){
+    const box = document.querySelector('#flashModal .box');
+    if(box){
+      box.innerHTML = `<h2 style="color:var(--bad)">ЭБУ окирпичен</h2>
+        <p>Просадка/пережатие напряжения. Блок не выходит на связь.</p>
+        <p class="small muted">Восстановление на столе: −30 000 ₽, клиент уехал на эвакуаторе, репутация −5.</p>
+        <button class="btn" id="brickOk" style="width:100%;margin-top:8px">Понятно</button>`;
+      document.getElementById('brickOk').onclick = ()=>{
+        S.money = Math.max(0, S.money - 30000);
+        S.rep = Math.max(0, S.rep - 5);
+        S.stats.brick++;
+        addLog(`${c.model}: ЭБУ окирпичен при записи. Восстановление −30 000 ₽.`);
+        S.active = null; save();
+        if(FL) FL.cleanup();
+        render();
+      };
+    }
+    return;
+  }
+
+  c.risk = Math.min(100, Math.round(f.risk));
+  c.quality = Math.max(0, 100 - c.risk);
+  c.stage = 'test';
+  c.testQs = shuffle(TEST_QS.slice()).slice(0,3).map(q=>({...q, order: shuffle(q.opts.map((_,i)=>i))}));
+  c.testIdx = 0; c.testOk = 0;
+  addLog(`${c.model}: прошивка записана, качество ${c.quality}%.`);
+  save();
+  if(FL) FL.cleanup();
+  render();
+  toast('Прошивка записана. Качество: ' + c.quality + '%', c.quality>70?'ok':'');
+}
+
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+
+/* ---------- тест-драйв ---------- */
+function renderTest(c){
+  const app = document.getElementById('app');
+  const q = c.testQs[c.testIdx];
+  app.innerHTML = carHeader(c) + `
+    <div class="card">
+      <h2>Шаг 4. Тест-драйв · вопрос ${c.testIdx+1} из 3</h2>
+      <p class="small">${q.q}</p>
+      <div class="opts">
+        ${q.order.map(i=>`<button class="opt" onclick="answerTest(${i})">${q.opts[i]}</button>`).join('')}
+      </div>
+    </div>`;
+}
+function answerTest(i){
+  const c = S.active;
+  const q = c.testQs[c.testIdx];
+  if(i === q.ok){
+    c.testOk++;
+    toast('Верно.', 'ok');
+  } else {
+    toast('Мимо. ' + q.opts[q.ok], 'bad');
+  }
+  c.testIdx++;
+  save();
+  if(c.testIdx >= 3){ finishJob(); }
+  else render();
+}
+
+/* ---------- итог ---------- */
+function finishJob(){
+  const c = S.active;
+  const ok = c.testOk >= 2 && c.quality >= 50;
+  if(ok){
+    const bonus = Math.round(c.price * (c.quality/100) * 0.25);
+    const pay = c.price + bonus;
+    S.money += pay; S.total += pay;
+    S.rep += c.quality >= 80 ? 2 : 1;
+    S.stats.done++;
+    c.result = 'ok'; c.paid = pay;
+    addLog(`${c.model}: сдана. Оплата ${fmt(pay)} ₽, качество ${c.quality}%.`);
+    toast('Готово! +' + fmt(pay) + ' ₽', 'ok');
+  } else {
+    const pay = Math.round(c.price * 0.3);
+    S.money += pay; S.total += pay;
+    S.rep = Math.max(0, S.rep - 2);
+    S.stats.fail++;
+    c.result = 'fail'; c.paid = pay;
+    addLog(`${c.model}: провал. Клиент недоволен, оплата ${fmt(pay)} ₽.`);
+    toast('Провал. Клиент забрал машину со скандалом.', 'bad');
+  }
+  c.stage = 'done';
+  save(); render();
+}
+
+function renderResult(c){
+  const app = document.getElementById('app');
+  const ok = c.result === 'ok';
+  app.innerHTML = carHeader(c) + `
+    <div class="card">
+      <h2 style="color:${ok?'var(--ok)':'var(--bad)'}">${ok?'Машина сдана':'Работа провалена'}</h2>
+      <p class="meta">Качество прошивки: ${c.quality}% · тест-драйв: ${c.testOk}/3 · оплата: ${fmt(c.paid||0)} ₽</p>
+      <hr class="sep">
+      <div class="row">
+        <button class="btn" onclick="closeJob()">Забрать деньги и в гараж</button>
+      </div>
+    </div>`;
+}
+function closeJob(){
+  S.active = null; save(); go('garage');
+}
+
+/* ================= запуск ================= */
+function render(){
+  renderHeader();
+  if(S.tab === 'shop') renderShop();
+  else if(S.tab === 'log') renderLog();
+  else renderGarage();
+  save();
+}
+
+if(!S.offers.length && !S.active){
+  S.offers = makeOffers(3);
+}
+render();
+</script>
+</body>
+</html>
