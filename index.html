@@ -109,18 +109,22 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:14px 0}
 .pill{display:inline-flex;gap:6px;align-items:center;background:#12151b;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px}
 .hint{background:#12151b;border-left:3px solid var(--acc);padding:9px 12px;border-radius:8px;font-size:13px;color:#c8d0dd}
 /* ===== ноутбук / рабочее место ===== */
-.laptop{max-width:900px;margin:0 auto;filter:drop-shadow(0 24px 40px rgba(0,0,0,.55))}
+.laptop{max-width:920px;margin:0 auto;filter:drop-shadow(0 26px 36px rgba(0,0,0,.62))}
 .lap-screen{
-  position:relative;background:#0a0d12;border:10px solid #1b1f27;border-bottom:0;
-  border-radius:16px 16px 0 0;overflow:hidden;box-shadow:inset 0 0 0 1px #2a303b;
+  position:relative;width:90%;margin:0 auto;background:#0a0d12;border:12px solid #262d38;border-bottom:0;
+  border-radius:18px 18px 3px 3px;overflow:hidden;
+  box-shadow:inset 0 0 0 1px #3d4756, 0 0 0 1px #0c1016, inset 0 0 36px rgba(0,0,0,.55);
 }
-.lap-screen::before{content:'';display:block;height:12px;background:linear-gradient(#1e232c,#171b22)}
-.lap-cam{position:absolute;top:4px;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:#0a0d12;box-shadow:0 0 0 1px #2e3440}
+.lap-screen::before{content:'';display:block;height:16px;background:linear-gradient(#2e3642,#1d232c)}
+.lap-screen::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:6;background:linear-gradient(118deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,0) 26%)}
+.lap-cam{position:absolute;top:5px;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:#05070a;box-shadow:0 0 0 1px #454f5e, 0 0 0 2px #1a1f27;z-index:7}
 .os-top{display:flex;align-items:center;gap:8px;padding:6px 12px;background:#11151c;border-bottom:1px solid #232a36;font-size:12px;color:#b9c2d0;flex-wrap:wrap}
 .os-top .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);flex:none}
 .os-top .win{color:var(--acc2);font-weight:700}
-.lap-base{height:15px;background:linear-gradient(#20252e,#151920);border-radius:0 0 18px 18px;position:relative;border:1px solid #2a303b;border-top:0}
-.lap-base::before{content:'';position:absolute;left:50%;top:0;transform:translateX(-50%);width:120px;height:4px;border-radius:0 0 6px 6px;background:#0b0e13}
+.lap-base{position:relative;width:100%;height:22px;background:linear-gradient(180deg,#566172 0%,#2f3743 38%,#161b23 100%);border-radius:0 0 16px 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 12px 18px rgba(0,0,0,.5)}
+.lap-base::before{content:'';position:absolute;left:50%;top:0;transform:translateX(-50%);width:150px;height:6px;background:#0b0f15;border-radius:0 0 8px 8px;box-shadow:0 1px 0 rgba(255,255,255,.1)}
+.lap-base::after{content:'';position:absolute;left:50%;bottom:3px;transform:translateX(-50%);width:92px;height:8px;border-radius:3px 3px 9px 9px;background:rgba(0,0,0,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.os-top .win-btns{color:#6f7f95;letter-spacing:5px;font-size:11px;white-space:nowrap}
 .scan-body{padding:12px;display:grid;gap:10px;background:radial-gradient(600px 200px at 20% 0%, #141b27, #0b0e13 70%)}
 .scan-info{display:flex;gap:6px;flex-wrap:wrap;font-size:11px}
 .scan-info span{background:#121822;border:1px solid #232c3a;border-radius:6px;padding:3px 7px;color:#9fb0c7}
@@ -167,8 +171,8 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:14px 0}
 .gauge text{fill:#e8ecf3;font:700 26px "Segoe UI",sans-serif;text-anchor:middle}
 .gauge text.lbl{fill:#8fa0b8;font:600 11px "Segoe UI",sans-serif;letter-spacing:.5px}
 .dash-btns{display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap}
-.car-art{margin:6px 0 4px;height:58px;display:flex;align-items:center}
-.car-art svg{width:160px;height:56px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+.car-art{margin:6px 0 2px;height:80px;display:flex;align-items:center}
+.car-art svg{width:215px;height:84px;max-width:100%;filter:drop-shadow(0 8px 10px rgba(0,0,0,.4))}
 .chip.clickable{cursor:pointer;user-select:none}
 .chip.clickable:hover{border-color:#3b4352}
 /* ===== фон: интерьер сервиса ===== */
@@ -178,6 +182,17 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:14px 0}
   radial-gradient(900px 520px at 50% 8%, rgba(12,15,20,.05), rgba(12,15,20,.5) 72%, rgba(8,10,14,.88) 100%),
   linear-gradient(180deg, rgba(10,12,17,.3), rgba(10,12,17,.12) 40%, rgba(10,12,17,.5))}
 .shop-bg .neon{fill:#ffb15c;opacity:.5;filter:drop-shadow(0 0 14px rgba(255,138,31,.95));animation:neonFlick 7s infinite}
+/* мини-ноутбук на экране подготовки */
+.prep-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.mini-lap{width:270px;max-width:100%;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45));flex:0 0 auto}
+.ml-screen{width:88%;margin:0 auto;background:#0a0d12;border:6px solid #2a323e;border-bottom:0;border-radius:10px 10px 2px 2px;box-shadow:inset 0 0 0 1px #3d4756;overflow:hidden}
+.ml-bar{display:flex;align-items:center;gap:6px;font-size:10px;padding:4px 8px;background:#1c222c;color:#9fb3cc;font-weight:700;letter-spacing:.3px}
+.ml-bar i{width:6px;height:6px;border-radius:50%;background:var(--ok);display:inline-block}
+.ml-body{padding:7px 9px 9px;display:grid;gap:4px;background:radial-gradient(240px 80px at 20% 0%, #141b27, #0b0e13 70%)}
+.ml-line{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ml-line::before{content:'▸ ';opacity:.6}
+.ml-line.ok{color:#7fe0a6}.ml-line.warn{color:#ffd166}.ml-line.bad{color:#ff8080}
+.ml-base{height:9px;background:linear-gradient(180deg,#566172,#262d38 55%,#151a21);border-radius:0 0 10px 10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
 .wrap h1{text-shadow:0 2px 14px rgba(0,0,0,.8)}
 .wrap p.sub{text-shadow:0 1px 8px rgba(0,0,0,.65)}
 .shop-bg .lamp-glow{animation:lampPulse 6s ease-in-out infinite}
@@ -188,6 +203,16 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:14px 0}
 @media (max-width:560px){
   .stats{width:100%;margin-left:0}
   .voltage{font-size:32px}
+  .lap-screen{border-width:7px;width:94%}
+  .lap-base{height:18px}
+  .lap-base::before{width:90px;height:5px}
+  .lap-base::after{width:60px;height:6px}
+  .scan-body{padding:8px}
+  .fl-body{padding:8px}
+  .live-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .param{padding:6px 7px 4px}
+  .param .p-val{font-size:15px}
+  .os-top{font-size:11px;padding:5px 9px}
 }
 </style>
 </head>
@@ -419,27 +444,81 @@ if(typeof document !== 'undefined' && document.addEventListener){
 }
 
 /* ================= силуэты авто ================= */
+let _carSeq = 0;
 function carSvg(model){
   const m = (model || '').toLowerCase();
-  const kind = /coolray|tiggo 4|jolion/.test(m) ? 'cross' : (/monjaro|txl|dargo/.test(m) ? 'suv2' : 'suv');
-  const P = {
-    suv:  { body:'M10 54 C10 46 16 43 28 42 L46 30 C51 26 57 24 66 24 L146 24 C158 24 168 27 178 33 L206 44 C220 46 230 49 230 56 L230 62 L10 62 Z',
-            w1:'M58 30 L96 30 L96 44 L46 44 Z', w2:'M104 30 L142 30 L142 44 L104 44 Z', fw:66, rw:186 },
-    cross:{ body:'M10 54 C10 47 18 44 30 43 L52 31 C58 27 64 25 72 25 L146 25 C156 25 164 28 174 34 L204 45 C219 47 230 50 230 57 L230 62 L10 62 Z',
-            w1:'M64 32 L98 32 L98 45 L52 45 Z', w2:'M106 32 L140 32 L144 45 L106 45 Z', fw:64, rw:188 },
-    suv2: { body:'M8 54 C8 45 16 42 28 41 L44 27 C49 23 56 21 66 21 L144 21 C158 21 170 24 182 31 L208 43 C222 45 232 48 232 56 L232 62 L8 62 Z',
-            w1:'M58 28 L98 28 L98 43 L44 43 Z', w2:'M106 28 L150 28 L156 43 L106 43 Z', fw:66, rw:188 }
-  };
-  const k = P[kind];
-  return `<svg viewBox="0 0 240 74" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <ellipse cx="120" cy="67" rx="104" ry="5" fill="rgba(0,0,0,.35)"/>
-    <path d="${k.body}" fill="#2f3747" stroke="#4a5568" stroke-width="1.5"/>
-    <path d="${k.w1}" fill="#101722"/><path d="${k.w2}" fill="#101722"/>
-    <path d="M${k.fw - 14} 27 L${k.fw + 2} 27" stroke="#ff8a1f" stroke-width="3" stroke-linecap="round" opacity=".9"/>
-    <circle cx="${k.fw}" cy="60" r="13" fill="#0c0e13" stroke="#3b4352" stroke-width="2"/>
-    <circle cx="${k.fw}" cy="60" r="5.5" fill="#5b6478"/>
-    <circle cx="${k.rw}" cy="60" r="13" fill="#0c0e13" stroke="#3b4352" stroke-width="2"/>
-    <circle cx="${k.rw}" cy="60" r="5.5" fill="#5b6478"/>
+  const kind = /coolray|tiggo 4|jolion/.test(m) ? 'cross' : (/monjaro|txl|dargo/.test(m) ? 'sport' : 'suv');
+  const pal = [
+    ['#6f93c4', '#2f4463'], ['#8f9bb0', '#39424f'], ['#c26a62', '#5c2c2b'],
+    ['#5fa085', '#264438'], ['#d39a5a', '#68421f'], ['#9d8fc9', '#443966']
+  ];
+  let h = 0;
+  for(const ch of (model || 'x')) h = (h * 33 + ch.charCodeAt(0)) >>> 0;
+  const col = pal[h % pal.length];
+  const uid = 'car' + (++_carSeq);
+  const K = {
+    suv: {
+      body:'M 14 82 C 10 72 12 62 20 56 L 28 44 C 32 32 44 22 60 20 L 150 19 C 164 19 176 23 186 30 L 222 47 C 240 50 256 53 264 60 C 270 65 271 72 270 82 L 252 86 L 30 86 Z',
+      hl:'M 30 62 C 96 58 190 58 260 66',
+      glass:['M 58 42 L 58 34 C 60 28 66 25 74 25 L 88 25 L 88 42 Z', 'M 96 42 L 96 25 L 148 24 C 157 24 164 27 171 32 L 188 42 Z'],
+      doors:['M 93 42 C 93 58 91 72 88 86', 'M 160 42 C 162 58 164 72 166 86'],
+      handles:[[102, 50], [168, 49]],
+      rails:'M 66 15 L 148 14',
+      mirror:'M 184 36 L 196 34 C 199 34 200 37 199 40 L 190 42 Z',
+      head:'M 244 58 L 263 61 L 267 67 L 250 66 Z',
+      tail:'M 16 58 L 25 56 L 27 63 L 17 65 Z'
+    },
+    cross: {
+      body:'M 16 82 C 12 73 14 64 22 58 L 36 46 C 42 36 52 28 66 26 L 140 25 C 156 25 170 28 182 34 L 220 48 C 238 51 254 54 263 60 C 269 65 271 73 270 82 L 252 86 L 30 86 Z',
+      hl:'M 32 64 C 96 60 190 60 260 67',
+      glass:['M 52 43 L 62 31 C 65 29 69 28 74 28 L 88 28 L 88 43 Z', 'M 96 43 L 96 28 L 140 27 C 152 27 162 30 172 36 L 190 44 Z'],
+      doors:['M 93 43 C 93 58 91 72 88 86', 'M 160 44 C 162 58 164 72 166 86'],
+      handles:[[102, 51], [168, 51]],
+      rails:'',
+      mirror:'M 186 38 L 197 36 C 200 36 201 39 200 42 L 191 44 Z',
+      head:'M 244 58 L 263 61 L 267 67 L 250 66 Z',
+      tail:'M 18 59 L 27 57 L 29 64 L 19 66 Z'
+    },
+    sport: {
+      body:'M 12 82 C 8 74 10 66 18 60 L 38 48 C 46 40 58 32 74 30 L 136 28 C 154 28 170 31 184 37 L 224 49 C 240 52 256 55 264 61 C 270 66 272 74 270 82 L 252 86 L 28 86 Z',
+      hl:'M 30 65 C 96 61 190 61 260 68',
+      glass:['M 52 46 L 66 36 C 70 34 75 33 80 33 L 92 33 L 92 46 Z', 'M 100 46 L 100 32 L 136 31 C 150 31 162 34 174 40 L 192 46 Z'],
+      doors:['M 97 46 C 97 60 95 72 92 86', 'M 162 46 C 164 60 166 72 168 86'],
+      handles:[[106, 54], [170, 54]],
+      rails:'',
+      mirror:'M 188 40 L 199 38 C 202 38 203 41 202 44 L 193 46 Z',
+      head:'M 244 59 L 263 62 L 267 68 L 250 67 Z',
+      tail:'M 14 61 L 24 59 L 26 66 L 15 68 Z'
+    }
+  }[kind];
+  const wheel = x => `<g transform="translate(${x} 82)">
+      <circle r="17" fill="#0b0e14" stroke="#222a36" stroke-width="2"/>
+      <circle r="10" fill="#8e9bb0"/>
+      <circle r="10" fill="none" stroke="#cfd9e8" stroke-width="1" opacity=".55"/>
+      ${[0, 72, 144, 216, 288].map(a => `<line x1="0" y1="0" x2="0" y2="-8.5" stroke="#2b3444" stroke-width="2.4" stroke-linecap="round" transform="rotate(${a})"/>`).join('')}
+      <circle r="3.2" fill="#2b3444" stroke="#cfd9e8" stroke-width="1"/>
+    </g>`;
+  return `<svg viewBox="0 0 280 108" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="${uid}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col[0]}"/><stop offset="1" stop-color="${col[1]}"/></linearGradient>
+      <linearGradient id="${uid}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34496a"/><stop offset="1" stop-color="#0c131d"/></linearGradient>
+      <mask id="${uid}m"><rect width="280" height="108" fill="#fff"/><circle cx="68" cy="82" r="21" fill="#000"/><circle cx="214" cy="82" r="21" fill="#000"/></mask>
+    </defs>
+    <ellipse cx="142" cy="99" rx="120" ry="4.5" fill="rgba(0,0,0,.45)"/>
+    <g mask="url(#${uid}m)">
+      <path d="${K.body}" fill="url(#${uid}b)"/>
+      <path d="${K.body}" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="1.2"/>
+      <path d="M 28 78 L 252 78 L 254 88 L 28 88 Z" fill="rgba(0,0,0,.36)"/>
+      <path d="${K.hl}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1.5" stroke-linecap="round"/>
+      ${K.glass.map(g => `<path d="${g}" fill="url(#${uid}g)" stroke="rgba(255,255,255,.12)" stroke-width="1"/>`).join('')}
+      ${K.doors.map(d => `<path d="${d}" fill="none" stroke="rgba(0,0,0,.38)" stroke-width="1.3"/>`).join('')}
+      ${K.handles.map(([x, y]) => `<rect x="${x}" y="${y}" width="12" height="3.2" rx="1.6" fill="rgba(255,255,255,.38)"/>`).join('')}
+      ${K.rails ? `<path d="${K.rails}" fill="none" stroke="#93a4bc" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>` : ''}
+    </g>
+    <path d="${K.mirror}" fill="${col[1]}" stroke="rgba(255,255,255,.18)" stroke-width=".8"/>
+    <path d="${K.head}" fill="#ffe2ad"/>
+    <path d="${K.tail}" fill="#ff5d5d"/>
+    ${wheel(68)}${wheel(214)}
   </svg>`;
 }
 
@@ -740,6 +819,13 @@ function toggleFreeze(){
 }
 function revCar(){ sfx('rev'); }
 
+function diagOrder(c){
+  if(!c.optOrder || c.optOrder.length !== c.fault.opts.length){
+    c.optOrder = shuffle(c.fault.opts.map((_, i) => i));
+  }
+  return c.optOrder;
+}
+
 function renderDiag(c){
   const app = document.getElementById('app');
   const ff = c.freeze || {};
@@ -752,9 +838,9 @@ function renderDiag(c){
         ? 'Клиент приехал на диагностику: ремонт без прошивки. Верный ответ — оплата; две ошибки — клиент уедет без результата.'
         : 'Выбери наиболее вероятную причину. Ошибка стоит репутации и добавляет риск при записи.'}</p>
       <div class="opts">
-        ${c.fault.opts.map((o,i)=>{
+        ${diagOrder(c).map(i=>{
           const wrong = (c.picks || []).includes(i);
-          return `<button class="opt ${wrong?'wrong':''}" ${wrong?'disabled':''} onclick="answerDiag(${i})">${o}</button>`;
+          return `<button class="opt ${wrong?'wrong':''}" ${wrong?'disabled':''} onclick="answerDiag(${i})">${c.fault.opts[i]}</button>`;
         }).join('')}
       </div>
       <p class="small muted" style="margin-top:10px">Попыток осталось: ${2 - (c.picks || []).length}</p>
@@ -767,6 +853,7 @@ function renderDiag(c){
           <span class="dot"></span><span class="win">Scanmatik 3</span> · Диагностика
           <div class="spacer"></div>
           <span>${c.model}</span>
+          <span class="win-btns">─ ▢ ✕</span>
         </div>
         <div class="scan-body">
           <div class="scan-info">
@@ -886,8 +973,24 @@ function renderPrep(c){
   const ready = toolOk && fileOk;
   app.innerHTML = carHeader(c) + `
     <div class="card">
-      <h2>Шаг 3. Подготовка</h2>
-      <div class="opts" style="margin-top:0">
+      <div class="prep-top">
+        <div>
+          <h2 style="margin:0 0 4px">Шаг 3. Подготовка</h2>
+          <p class="small muted" style="margin:0">Проверь оборудование и файл перед подключением к ЭБУ.</p>
+        </div>
+        <div class="mini-lap" aria-hidden="true">
+          <div class="ml-screen">
+            <div class="ml-bar"><i></i>${c.mod === 'bitbox' ? 'BitBox' : 'PCMflash 1.2'}</div>
+            <div class="ml-body">
+              <span class="ml-line ${toolOk?'ok':'bad'}">${toolOk?'Загрузчик на связи':'Загрузчик не найден'}</span>
+              <span class="ml-line ${fileOk?'ok':'warn'}">${fileOk?(baseOk?'Калибровка из базы':'Файл тюнера готов'):'Нужна калибровка'}</span>
+              <span class="ml-line ${ready?'ok':'warn'}">${ready?'Готов к записи':'Не готов к записи'}</span>
+            </div>
+          </div>
+          <div class="ml-base"></div>
+        </div>
+      </div>
+      <div class="opts" style="margin-top:10px">
         <div class="row" style="padding:8px 0;border-bottom:1px dashed #242a34">
           <span>${toolOk?'✅':'❌'} Загрузчик (${c.mod==='bitbox'?'BitBox':'PCMflash + модуль 51'})</span>
           <div class="spacer"></div>${toolOk?'':'<span class="tag bad">нет оборудования</span>'}
@@ -991,6 +1094,7 @@ function startFlash(){
         <div class="os-top">
           <span class="dot"></span><span class="win">PCMflash 1.2</span> · модуль 51 «ЭБУ а/м Китая»
           <div class="spacer"></div><span>${c.model} · ${c.ecu}</span>
+          <span class="win-btns">─ ▢ ✕</span>
         </div>
         <div class="fl-body">
           <div class="fl-head">
