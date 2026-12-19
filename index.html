@@ -57,6 +57,7 @@ p.sub{color:var(--muted);margin:0 0 16px}
 .tag.ok{color:var(--ok);border-color:#245c3c}
 .tag.bad{color:var(--bad);border-color:#5c2424}
 .tag.warn{color:var(--warn);border-color:#5c4a24}
+.tag.diag{color:var(--blue);border-color:#24406b}
 button.btn{
   background:var(--acc);border:0;color:#1a1206;font:inherit;font-weight:700;
   padding:9px 14px;border-radius:10px;cursor:pointer;
@@ -159,6 +160,15 @@ const FAULTS = [
     why:'P0128 — термостат. Мелочь, но клиент приехал «за чипом», а машина не в кондиции.' }
 ];
 
+const TUNE_REQS = [
+  'Хочу Stage 1 — педаль вялая, после 100 км/ч сдувается',
+  'Просит больше тяги на низах, коробка DCT',
+  'После чипа у другого мастера дёргается — просит нормальную калибровку',
+  'Хочет ровную полку момента и корректный спул турбины',
+  'Stage 1 с сохранением ресурса: ездит много по трассе',
+  'Нужен уверенный обгон на трассе, топливо — 95-й'
+];
+
 const TEST_QS = [
   { q:'После прошивки появилась детонация под наддувом. Что делаешь?', opts:['Сразу откатываю сток и смотрю логи','Добавляю ещё угла — пусть валит','Глушу ошибку сканером','Говорю клиенту «так и должно быть»'], ok:0 },
   { q:'Клиент на 92-м бензине просит Stage 1 «как на 98-м».', opts:['Отказываю или делаю мягкую калибровку под 92','Лью агрессивный файл, пусть сам решает','Ставлю файл от другой машины','Отключаю датчик детонации'], ok:0 },
@@ -174,6 +184,7 @@ const SHOP = [
   { id:'m51', name:'PCMflash — модуль 51 «ЭБУ Китая»', price:15000, desc:'MED17.8.10, ME17.8.8.1, ME17U6 — основная работа.' },
   { id:'m86', name:'PCMflash — модуль 86 «КПП Китая»', price:12000, desc:'DCT/AT: дополнительная услуга и чек больше.' },
   { id:'bitbox', name:'BitBox — ключ + базовые модули', price:22000, desc:'Альтернативный загрузчик, часть Haval/Exeed.' },
+  { id:'caldb', name:'Доступ к базе калибровок тюнера', price:25000, desc:'Типовые файлы уже в базе: для каждой машины калибровку покупать не нужно.' },
   { id:'psu', name:'Блок питания 13,5–14 В, 40 А', price:12000, desc:'Обязателен для записи. Без него риск убить ЭБУ.' },
   { id:'launch', name:'Launch X431 (дилерская диагностика)', price:60000, desc:'Глубокие адаптации, привязки, кодирование.' },
   { id:'bench', name:'Bench-кабель и адаптер PCMflash', price:8000, desc:'Работа «на столе», когда по OBD блок не берётся.' },
@@ -184,7 +195,7 @@ const SHOP = [
 function newGame(){
   return {
     money: 50000, rep: 0, day: 1, energy: 8,
-    tools: { scanmatik:true, pcmflash:false, m51:false, m86:false, bitbox:false, psu:false, launch:false, bench:false },
+    tools: { scanmatik:true, pcmflash:false, m51:false, m86:false, bitbox:false, caldb:false, psu:false, launch:false, bench:false },
     adsUntil: 0,
     offers: [], active: null, tab: 'garage',
     log: [], stats: { done:0, fail:0, brick:0 }, total: 0
@@ -216,14 +227,18 @@ function makeOffers(n){
   for(let i=0;i<n;i++){
     const m = pick(MODELS);
     const f = pick(FAULTS);
-    const repBonus = Math.min(6000, S.rep * 250);
+    const kind = Math.random() < 0.4 ? 'diag' : 'tune';
+    const repBonus = kind === 'diag' ? Math.min(2500, S.rep * 80) : Math.min(6000, S.rep * 250);
+    const base = kind === 'diag' ? 4000 : m.base;
     out.push({
       id: 'c' + Date.now() + '_' + Math.floor(Math.random()*9999),
+      kind: kind,
       model: m.name, ecu: m.ecu, mod: m.mod,
       year: 2021 + Math.floor(Math.random()*4),
       fault: f,
-      price: Math.round((m.base + repBonus + rnd(-1500,2500))/500)*500,
-      fileCost: m.file,
+      req: kind === 'diag' ? 'Найти причину: ' + f.title.toLowerCase() : pick(TUNE_REQS),
+      price: Math.round((base + repBonus + rnd(-1000,2000))/500)*500,
+      fileCost: kind === 'diag' ? 0 : m.file,
       stage: 'new', diagDone:false, diagTries:0, fileBought:false,
       risk: 0, quality: 0, testOk:0, testTotal:0, result:null
     });
@@ -281,14 +296,18 @@ function renderGarage(){
     </div>
     ${S.offers.length ? `<div class="grid">${S.offers.map(offerCard).join('')}</div>`
       : `<div class="card"><h3>Заявок нет</h3><p class="meta">Закончи день — придут новые. Или купи рекламу в магазине.</p></div>`}
-    <div class="hint" style="margin-top:16px">Цель — заработать и прокачать сервис. Оборудование покупается в «Магазине», силы тратятся на диагностику и запись, новый день — кнопкой «Закончить день». Это симулятор, а не инструкция по реальной прошивке.</div>
+    <div class="hint" style="margin-top:16px">🔍 <b>Диагностика</b> — поломка: считал коды, назвал причину, получил оплату. Прошивка и калибровка не нужны. ⚙️ <b>Чип-тюнинг</b> — полный цикл: диагностика → подготовка → запись → тест-драйв. Оборудование покупается в «Магазине», силы тратятся на диагностику и запись, новый день — кнопкой «Закончить день». Это симулятор, а не инструкция по реальной прошивке.</div>
   `;
 }
 function offerCard(c){
   return `<div class="card">
-    <div class="row"><h3>${c.model}</h3><div class="spacer"></div><span class="tag">${c.year}</span></div>
-    <div class="meta">ЭБУ: ${c.ecu} · ${c.mod==='bitbox'?'BitBox':'PCMflash мод. 51'}</div>
-    <div class="meta" style="margin-top:4px">Жалоба: «${c.fault.title}», код ${c.fault.dtc}</div>
+    <div class="row"><h3>${c.model}</h3><div class="spacer"></div>
+      ${c.kind==='diag' ? '<span class="tag diag">Диагностика</span>' : '<span class="tag warn">Чип-тюнинг</span>'}
+      <span class="tag">${c.year}</span></div>
+    <div class="meta">ЭБУ: ${c.ecu}${c.kind==='diag' ? ' · только диагностика, прошивка не нужна' : ' · ' + (c.mod==='bitbox'?'BitBox':'PCMflash мод. 51')}</div>
+    <div class="meta" style="margin-top:4px">${c.kind==='diag'
+      ? `Жалоба: «${c.req}», код ${c.fault.dtc}`
+      : `Запрос: «${c.req}». Проверка: ${c.fault.dtc} — ${c.fault.title.toLowerCase()}`}</div>
     <hr class="sep">
     <div class="row">
       <div><div class="meta">Гонорар</div><b>${fmt(c.price)} ₽</b></div>
@@ -334,7 +353,7 @@ function renderShop(){
             ${owned?'Есть':active?'Активно':'Купить'}</button></div>
       </div>`;
     }).join('')}</div>
-    <div class="hint" style="margin-top:16px">Совет: стартовый набор — PCMflash + модуль 51 + блок питания. BitBox и модуль 86 докупай, когда пойдут заявки на Haval и коробки.</div>
+    <div class="hint" style="margin-top:16px">Совет: стартовый набор — PCMflash + модуль 51 + блок питания. BitBox и модуль 86 докупай, когда пойдут заявки на Haval и коробки. А чтобы не покупать калибровку под каждую машину — возьми «Доступ к базе калибровок тюнера».</div>
   `;
 }
 function buy(id){
@@ -379,7 +398,7 @@ function carHeader(c){
       <span class="tag">${c.ecu}</span>
     </div>
     <h1>${c.model}</h1>
-    <p class="sub">Жалоба клиента: «${c.fault.title}». Гонорар: <b>${fmt(c.price)} ₽</b>.</p>`;
+    <p class="sub">${c.kind==='diag' ? '🔍 Диагностика' : '⚙️ Чип-тюнинг'} · «${c.kind==='diag' ? c.req : (c.req || c.fault.title)}». Гонорар: <b>${fmt(c.price)} ₽</b>.</p>`;
 }
 function backToGarage(){
   if(S.active && S.active.stage==='done'){ closeJob(); return; }
@@ -404,7 +423,9 @@ function renderDiag(c){
     body = `<div class="card">
       <h2>Шаг 2. Причина</h2>
       <div class="pill" style="margin-bottom:10px">Код: <b>${c.fault.dtc}</b> · ${c.fault.title}</div>
-      <p class="meta">Выбери наиболее вероятную причину. Ошибка стоит репутации и добавляет риск при записи.</p>
+      <p class="meta">${c.kind==='diag'
+        ? 'Клиент приехал на диагностику: ремонт без прошивки. Верный ответ — оплата; две ошибки — клиент уедет без результата и с испорченным настроением.'
+        : 'Выбери наиболее вероятную причину. Ошибка стоит репутации и добавляет риск при записи.'}</p>
       <div class="opts">
         ${c.fault.opts.map((o,i)=>{
           const wrong = (c.picks||[]).includes(i);
@@ -427,9 +448,18 @@ function readDtc(){
 
 function answerDiag(i){
   const c = S.active;
+  const isDiag = c.kind === 'diag';
   if(i === c.fault.ok){
-    c.diagOk = true; S.rep += 1; c.stage = 'prep';
+    c.diagOk = true; S.rep += 1;
     addLog(`${c.model}: причина найдена — ${c.fault.opts[i]}.`);
+    if(isDiag){
+      c.stage = 'done'; c.result = 'ok'; c.paid = c.price;
+      S.money += c.price; S.total += c.price; S.stats.done++;
+      addLog(`${c.model}: диагностика выполнена, оплата ${fmt(c.price)} ₽.`);
+      toast('Верно! +' + fmt(c.price) + ' ₽', 'ok');
+      save(); render(); return;
+    }
+    c.stage = 'prep';
     toast('Верно. ' + c.fault.why, 'ok');
     save(); render(); return;
   }
@@ -439,8 +469,16 @@ function answerDiag(i){
   S.rep = Math.max(0, S.rep - 1);
   addLog(`${c.model}: неверная гипотеза.`);
   if(c.picks.length >= 2){
-    c.diagOk = false; c.stage = 'prep';
-    toast('Две попытки провалены. Можно работать «на ощупь», но риск выше.', 'bad');
+    c.diagOk = false;
+    if(isDiag){
+      c.stage = 'done'; c.result = 'fail'; c.paid = 0;
+      S.stats.fail++; S.rep = Math.max(0, S.rep - 1);
+      addLog(`${c.model}: диагноз не подтверждён, клиент уехал без результата.`);
+      toast('Две попытки провалены. Клиент недоволен.', 'bad');
+    } else {
+      c.stage = 'prep';
+      toast('Две попытки провалены. Можно работать «на ощупь», но риск выше.', 'bad');
+    }
   } else {
     toast('Не то. Подумай ещё: ' + c.fault.why, 'bad');
   }
@@ -455,7 +493,8 @@ function renderPrep(c){
   const app = document.getElementById('app');
   const toolOk = hasToolFor(c);
   const psuOk = !!S.tools.psu;
-  const fileOk = !!c.fileBought;
+  const baseOk = !!S.tools.caldb;
+  const fileOk = baseOk || !!c.fileBought;
   const ready = toolOk && fileOk;
   app.innerHTML = carHeader(c) + `
     <div class="card">
@@ -466,9 +505,11 @@ function renderPrep(c){
           <div class="spacer"></div>${toolOk?'':'<span class="tag bad">нет оборудования</span>'}
         </div>
         <div class="row" style="padding:8px 0;border-bottom:1px dashed #242a34">
-          <span>${fileOk?'✅':'❌'} Калибровка у тюнера</span>
+          <span>${fileOk?'✅':'❌'} ${baseOk ? 'Калибровка из базы тюнера' : 'Калибровка у тюнера'}</span>
           <div class="spacer"></div>
-          ${fileOk?'<span class="tag ok">файл получен</span>':`<button class="ghost small" onclick="buyFile()">Купить за ${fmt(c.fileCost)} ₽</button>`}
+          ${baseOk ? '<span class="tag ok">файл из базы</span>'
+            : fileOk ? '<span class="tag ok">файл получен</span>'
+            : `<button class="ghost small" onclick="buyFile()">Купить за ${fmt(c.fileCost)} ₽</button>`}
         </div>
         <div class="row" style="padding:8px 0;border-bottom:1px dashed #242a34">
           <span>${psuOk?'✅':'⚠️'} Блок питания 13,5–14 В</span>
@@ -509,7 +550,7 @@ function refuseCar(){
 let FL = null;
 function startFlash(){
   const c = S.active;
-  if(!hasToolFor(c) || !c.fileBought) return;
+  if(!hasToolFor(c) || !(c.fileBought || S.tools.caldb)) return;
   if(!useEnergy(2)) return;
 
   const psu = !!S.tools.psu;
@@ -703,10 +744,17 @@ function finishJob(){
 function renderResult(c){
   const app = document.getElementById('app');
   const ok = c.result === 'ok';
+  const isDiag = c.kind === 'diag';
+  const title = isDiag
+    ? (ok ? 'Диагностика выполнена' : 'Диагноз не подтверждён')
+    : (ok ? 'Машина сдана' : 'Работа провалена');
+  const meta = isDiag
+    ? (ok ? 'Причина найдена, ремонт без прошивки. ' : 'Клиент уехал без результата. ') + `Оплата: ${fmt(c.paid||0)} ₽`
+    : `Качество прошивки: ${c.quality}% · тест-драйв: ${c.testOk}/3 · оплата: ${fmt(c.paid||0)} ₽`;
   app.innerHTML = carHeader(c) + `
     <div class="card">
-      <h2 style="color:${ok?'var(--ok)':'var(--bad)'}">${ok?'Машина сдана':'Работа провалена'}</h2>
-      <p class="meta">Качество прошивки: ${c.quality}% · тест-драйв: ${c.testOk}/3 · оплата: ${fmt(c.paid||0)} ₽</p>
+      <h2 style="color:${ok?'var(--ok)':'var(--bad)'}">${title}</h2>
+      <p class="meta">${meta}</p>
       <hr class="sep">
       <div class="row">
         <button class="btn" onclick="closeJob()">Забрать деньги и в гараж</button>
