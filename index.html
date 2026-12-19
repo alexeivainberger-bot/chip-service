@@ -458,108 +458,151 @@ function carBodyKind(model, body){
   return 'cross';
 }
 const CAR_SPECS = {
-  /* джип / внедорожник: высокий, рамный, квадратный, большие колёса, рейлинги */
+  /* внедорожник: высокий, квадратный, короткая морда, ровная крыша, тёмный пластик по кругу */
   suv: {
-    r:19.5, wy:85.5, ax:[67, 212], arch:25.5,
-    body:'M 21 86 L 13 82 C 10 75 10 67 12 60 L 17 46 L 26 31 C 28 27 32 25 37 25 L 160 22 C 166 22 171 24 174 27 L 190 44 C 194 46 200 47 208 48 L 254 51 C 263 53 270 56 273 62 C 276 69 275 78 272 82 L 266 86 Z',
-    shade:'M 8 78 L 274 78 L 274 95 L 8 95 Z', shadeOp:.46,
-    hl:'M 26 61 C 96 57 196 55 264 62',
-    glass:[
-      'M 32 48 L 37 34 C 38 32 40 31 43 31 L 72 31 L 72 48 Z',
-      'M 78 48 L 78 31 L 118 30 L 118 48 Z',
-      'M 124 48 L 124 30 L 150 29 L 167 29 L 185 48 Z'
-    ],
-    doors:['M 30 48 C 28 60 24 74 22 86', 'M 121 48 C 121 62 121 75 122 86', 'M 185 48 C 183 60 177 75 173 86'],
-    handles:[[134, 54], [52, 54]],
-    rails:'M 46 19 L 152 16',
-    railFeet:[[52, 19, 53, 25], [144, 17, 145, 22]],
-    mirror:'M 187 42 L 199 40 C 202 40 203 43 202 46 L 193 48 Z',
-    head:'M 254 52 L 269 56 L 272 64 L 257 61 Z',
-    tail:'M 12 54 L 21 52 L 23 63 L 13 65 Z',
-    fin:''
+    r:18.8, wy:86.2, ax:[64, 213], arch:21.4, arcs:true, arcW:5.8,
+    body:'M 20 99 C 14 97 11.5 92 11.6 86 L 12.2 72 C 12.4 66 14.4 60 18.5 54.5 C 24 44 30 34 37.5 24.5 C 39.5 21.8 43.5 20.4 48.5 20.2 L 138 15.8 C 144 15.4 149 16.6 153 19.8 L 177 52.5 L 246 51 C 256 51.2 264 53 268 57 C 269.8 60 270.5 63.5 270.8 67.5 L 271 86 C 270.5 94 265 98 258 99.2 Z',
+    shade:'M 8 78 L 274 78 L 274 101 L 8 101 Z', shadeOp:.5,
+    hl:'M 15.5 58.8 C 50 56.6 90 55.8 130 55.4 L 200 55 C 228 55 250 55.6 267 57.8',
+    hl2:'M 108 84 C 132 82.5 156 82 182 83',
+    canopy:'M 27.5 54.5 L 46 23.4 C 47 21.8 48.6 21 50.6 20.8 L 139 17.3 C 143 17 146.5 18.2 149.6 21.2 L 172.5 54.5 Z',
+    glint:'M 114 18.6 L 127 18.2 L 113 54.5 L 100 54.5 Z',
+    pillars:[[105, 20, 105, 54.5], [62, 20.3, 61, 54.5]],
+    belt:'M 29.5 54.8 L 173 54.8',
+    spoiler:'M 50 18.6 L 33 21.6 L 31.2 26.2 L 45 24.2 Z',
+    tailBar:'M 14.4 57.6 L 36 55.8 L 37 60.4 L 19.6 63.2 L 14.4 62.6 Z',
+    tailCore:'M 21.6 60 L 36 58.4',
+    leds:[[17.4,66.6,5,3.2],[17,72,5,3.2],[16.6,77.4,5,3.2],[16.8,82.8,5,2.8]],
+    doors:['M 105 54.5 C 105 69 104 83 101.5 94.5', 'M 171.5 54.5 C 170.5 68 168.5 82 164 94.5', 'M 60.5 54.5 C 58.5 61 54 66.5 49 71'],
+    handles:[[121.5, 60.4], [72.5, 60.8]],
+    rocker:'M 86 94 L 192 94 L 192 99.6 L 86 99.6 Z',
+    step:[98, 94.8, 78, 2.8],
+    skidF:'M 244 93.5 L 268 92.5 C 269.5 95 268.5 98 265 99 L 244 99.2 Z',
+    skidR:'M 13.5 94 L 36 95 L 34 98.8 L 18 98.8 Z',
+    intake:'M 251 80 L 270.5 74 L 271 86.5 L 255 92 Z',
+    rails:'M 64 17.6 L 136 14.8',
+    railFeet:[[70, 17.4, 71, 19.8], [128, 15.6, 129, 17.8]],
+    mirror:'M 168 52.5 L 181 49 C 185 48.8 187.2 52 186.2 55.8 L 175 58.5 Z',
+    head:'M 246.5 52.2 L 264.5 55.2 C 267 56.5 269 59.8 270 63.6 L 267.5 66.5 L 249 60 Z',
+    fin:'M 118 17.2 L 127.5 16.6 L 123.5 11.4 Z'
   },
-  /* кроссовер: высокий кузов, короткие свесы, спадающая крыша, большие колёса */
+  /* кроссовер: стремительный, крыша с наклоном к корме, короткая морда, тёмный пластик */
   cross: {
-    r:19, wy:85, ax:[72, 207], arch:24.5,
-    body:'M 27 87 L 18 83 C 14 78 14 70 17 63 L 23 52 L 33 40 C 38 33 44 28 53 26 L 122 22 C 136 22 146 23 155 26 L 183 46 C 188 48 195 49 203 50 L 252 55 C 262 57 269 59 272 64 C 275 69 274 78 270 83 L 264 87 Z',
-    shade:'M 8 80 L 274 80 L 274 95 L 8 95 Z', shadeOp:.36,
-    hl:'M 30 64 C 96 58 196 56 264 65',
-    spoiler:'M 53 25 L 42 29 L 40 32 L 51 29 Z',
-    glass:[
-      'M 42 48 L 57 34 C 60 31.5 64 30.5 69 30.5 L 96 30 L 96 48 Z',
-      'M 102 48 L 102 30 L 126 29 L 152 28 L 177 48 Z'
-    ],
-    doors:['M 39 48 C 35 59 31 73 28 87', 'M 99 48 C 99 62 98 76 96 87', 'M 178 48 C 177 60 173 74 169 87'],
-    handles:[[110, 54], [52, 54]],
-    rails:'M 64 20 L 132 17',
-    railFeet:[[68, 20, 69, 24], [124, 18, 125, 22]],
-    mirror:'M 178 44 L 189 42 C 192 42 193 45 192 48 L 184 50 Z',
-    head:'M 250 57 L 267 60 L 271 67 L 254 64 Z',
-    tail:'M 18 56 L 27 54 L 29 64 L 19 66 Z',
-    fin:''
+    r:18.6, wy:86.4, ax:[66, 213], arch:21.2, arcs:true, arcW:5.4,
+    body:'M 19 99.2 C 13.5 97 11 92 11.4 86 L 12.4 73 C 12.6 67 14.6 61.5 18.8 56 C 25 47 34 37.5 46 29.6 C 49 27.4 53 26.4 58 26.1 L 138 20.6 C 144 20.2 149 21.6 153 24.8 L 178 54.5 L 248 52.5 C 258 52.7 265.5 54.4 269 58.2 C 270.8 61.2 271.5 64.8 271.8 68.5 L 272 86.5 C 271.5 94 266.5 98 259.5 99.2 Z',
+    shade:'M 8 78 L 274 78 L 274 101 L 8 101 Z', shadeOp:.46,
+    hl:'M 15 60.6 C 50 58.4 90 57.6 130 57.2 L 200 57 C 228 57 250 57.6 267.5 59.8',
+    hl2:'M 108 84 C 132 82.5 156 82 182 83',
+    canopy:'M 29 56 L 50 28.3 C 52 26.4 55 25.5 58.5 25.2 L 138 21 C 142.5 20.8 146.5 22.2 149.5 25.2 L 173.5 56 Z',
+    glint:'M 116 22.4 L 129 22 L 115 56 L 102 56 Z',
+    pillars:[[107, 23.1, 107, 56], [64, 24.8, 62.5, 56]],
+    belt:'M 31 56.3 L 174 56.3',
+    spoiler:'M 61 24.4 L 36 27.8 L 32 32.8 L 50 30.4 L 62 28.2 Z',
+    tailBar:'M 14.2 59.2 L 36 57.2 L 37 61.8 L 19.4 64.6 L 14.2 63.8 Z',
+    tailCore:'M 21.4 61.6 L 36 59.8',
+    leds:[[16.8,66.8,5,3.2],[16.4,72.2,5,3.2],[16,77.6,5,3.2],[16.2,83,5,2.8]],
+    doors:['M 107 56 C 107 71 105.5 85 102.5 95', 'M 173 56 C 172 70 169.5 84 165 95', 'M 62 56 C 59 60.5 55 65 51 69'],
+    handles:[[124, 61.8], [74, 62.2]],
+    rocker:'M 88 94.5 L 190 94.5 L 190 99.6 L 88 99.6 Z',
+    step:[98, 95.2, 78, 2.6],
+    skidF:'M 244 93.5 L 267 92.8 C 269 95 268 98 264 99.2 L 244 99.5 Z',
+    skidR:'M 12.5 94.5 L 35 95.2 L 33 99 L 16 99 Z',
+    intake:'M 252 80.5 L 271 74.5 L 271.8 87 L 256 92.8 Z',
+    rails:'M 70 22.4 L 134 19.6',
+    railFeet:[[76, 22.2, 77, 24.4], [126, 20.2, 127, 22.2]],
+    mirror:'M 169 54.5 L 181 51 C 185 50.8 187.2 54 186.2 57.8 L 175 60.5 Z',
+    head:'M 247 53.4 L 265.5 56.4 C 268 57.6 270 61 271 64.8 L 268.5 68 L 250 61.5 Z',
+    fin:'M 121 21.2 L 130 20.6 L 126.5 15.6 Z'
   },
-  /* седан: низкий, три объёма — капот, салон, отдельный багажник */
+  /* седан: низкий трёхобъёмник — короткий капот, салон, отдельный багажник */
   sedan: {
-    r:16, wy:88, ax:[63, 213], arch:20.5,
-    body:'M 18 91 L 12 86 C 10 81 11 74 13 68 L 16 64 L 42 61 L 51 58 L 74 42 C 77 40 81 39 86 39 L 122 38 C 127 38 131 39 135 42 L 169 59 L 178 62 L 252 68 C 263 69 270 72 273 77 C 275 81 274 87 268 91 Z',
-    shade:'M 8 86 L 274 86 L 274 96 L 8 96 Z', shadeOp:.26,
-    hl:'M 24 72 C 96 66 198 66 266 75',
-    glass:[
-      'M 54 61 L 76 45 C 79 43 82 42.5 86 42.5 L 98 42.5 L 98 61 Z',
-      'M 104 61 L 104 42.5 L 122 42 C 127 42 132 44 138 48 L 158 61 Z'
-    ],
-    doors:['M 48 61 C 45 72 42 84 39 91', 'M 100 61 C 100 73 98 84 95 91', 'M 165 61 C 163 72 158 84 153 91'],
-    handles:[[112, 67], [56, 67]],
-    rails:'',
-    railFeet:[],
-    mirror:'M 164 56 L 175 54 C 178 54 179 57 178 60 L 169 62 Z',
-    head:'M 250 68 L 268 71 L 272 78 L 254 75 Z',
-    tail:'M 13 68 L 22 67 L 24 75 L 14 77 Z',
-    fin:'M 104 38 L 113 38 L 109 32 Z'
+    r:17.2, wy:87.8, ax:[64, 214], arch:19.4, arcs:true, arcR:21.0, arcW:2.4,
+    body:'M 19 99.4 C 13 97 10.6 92 11.2 86.5 L 12.6 78 C 12.8 73.5 14 69.5 16.6 66 L 18.5 64.6 L 42 62.4 L 63 60.8 L 97 34.6 C 99.5 32.4 102.8 31.4 106.5 31.2 L 129 29.6 C 134 29.3 139 30.8 143 34.2 L 182 60.6 L 248 59.6 C 258 59.8 265.5 61.6 269 65.6 C 270.6 68.4 271.2 71.8 271.4 75.4 L 271.6 86.5 C 271 94 266 98 258 99.4 Z',
+    shade:'M 8 84 L 274 84 L 274 101 L 8 101 Z', shadeOp:.34,
+    hl:'M 15.8 68.5 C 50 66 90 64 130 62.8 L 200 61.8 C 228 61.7 250 62.6 267.5 65.6',
+    hl2:'M 100 83 C 126 81.6 152 81.2 180 82.2',
+    canopy:'M 67 59.8 L 98 35.4 C 100.5 33.6 103.5 32.8 107 32.6 L 128.5 31.2 C 132.5 31 136 32 138.8 34.6 L 176 59.8 Z',
+    glint:'M 120 33 L 131 32.4 L 118 59.8 L 107 59.8 Z',
+    pillars:[[113, 31.6, 113, 59.8], [85.5, 45.2, 83.6, 59.8]],
+    belt:'M 69 60.2 L 175 60.2',
+    spoiler:'',
+    tailBar:'M 15.4 64.8 L 32 63.4 L 33 67.4 L 19 69.8 L 15.2 69.2 Z',
+    tailCore:'M 21 67.2 L 32 66',
+    leds:[[16.6,72,4.8,2.8],[16.2,76.6,4.8,2.8]],
+    doors:['M 113 59.8 C 113 72 111 84 108 94.6', 'M 176 59.8 C 175 71 172.5 84 167.5 94.6', 'M 86.5 59.8 C 84 64 80.5 68 77 71.5'],
+    handles:[[130.5, 65.6], [93.5, 66.2]],
+    rocker:'M 86 94.6 L 190 94.6 L 190 99.6 L 86 99.6 Z',
+    step:null,
+    skidF:'', skidR:'',
+    intake:'M 252 82.5 L 270.8 78 L 271.2 87 L 256 93 Z',
+    rails:'', railFeet:[],
+    mirror:'M 170 57.8 L 182 54.4 C 186 54.2 188 57.4 187 61 L 176 63.8 Z',
+    head:'M 247 61.8 L 265.5 64.6 C 268 65.8 270 69 270.8 72.8 L 268.5 76 L 250 69.8 Z',
+    fin:'M 110 30.8 L 119 30.2 L 115.4 25.2 Z'
   }
 };
 function carSvg(model, body){
   const kind = carBodyKind(model, body);
   const K = CAR_SPECS[kind];
   const pal = [
-    ['#7aa0d4', '#2f4463'], ['#9aa7bb', '#39424f'], ['#cf7269', '#5c2c2b'],
-    ['#63a88c', '#264438'], ['#dba262', '#68421f'], ['#a596d4', '#443966']
+    ['#93a283', '#384634'], ['#7f9dd2', '#2c4364'], ['#c7d0dc', '#58637a'],
+    ['#c0685f', '#592b2b'], ['#d9a25f', '#68421f'], ['#9b8cc9', '#433866'],
+    ['#7f8b9a', '#323b47'], ['#5f9e8a', '#254539']
   ];
   let h = 0;
   for(const ch of (model || 'x')) h = (h * 33 + ch.charCodeAt(0)) >>> 0;
   const col = pal[h % pal.length];
   const uid = 'car' + (++_carSeq);
-  const r = K.r;
+  const r = K.r, rim = +(r * 0.73).toFixed(2);
   const wheel = x => `<g transform="translate(${x} ${K.wy})">
-      <circle r="${r}" fill="#0b0e14" stroke="#232b38" stroke-width="2"/>
-      <circle r="${(r * 0.6).toFixed(1)}" fill="#93a0b4"/>
-      <circle r="${(r * 0.6).toFixed(1)}" fill="none" stroke="#d5deea" stroke-width="1" opacity=".5"/>
-      ${[0, 72, 144, 216, 288].map(a => `<line x1="0" y1="0" x2="0" y2="${(-r * 0.5).toFixed(1)}" stroke="#2b3444" stroke-width="${(r * 0.15).toFixed(1)}" stroke-linecap="round" transform="rotate(${a})"/>`).join('')}
-      <circle r="${(r * 0.2).toFixed(1)}" fill="#2b3444" stroke="#d5deea" stroke-width="1"/>
+      <circle r="${r}" fill="#090c11" stroke="#1e2632" stroke-width="1.3"/>
+      <circle r="${(r - 1.5).toFixed(1)}" fill="none" stroke="#2c3645" stroke-width="1"/>
+      <circle r="${rim}" fill="#0c1118" stroke="#c3cfdf" stroke-width="${(r * 0.085).toFixed(2)}"/>
+      <circle r="${(rim * 0.87).toFixed(2)}" fill="#090d13" stroke="rgba(196,210,230,.3)" stroke-width=".9"/>
+      <path d="M 0 ${(-rim * 0.24).toFixed(2)} A ${(rim * 0.58).toFixed(2)} ${(rim * 0.58).toFixed(2)} 0 0 1 ${(rim * 0.5).toFixed(2)} ${(rim * 0.3).toFixed(2)}" fill="none" stroke="#b8432f" stroke-width="${(r * 0.12).toFixed(2)}" stroke-linecap="round" opacity=".85"/>
+      ${[0, 36, 72, 108, 144, 180, 216, 252, 288, 324].map(a => `<line x1="0" y1="${(-rim * 0.22).toFixed(2)}" x2="0" y2="${(-rim * 0.88).toFixed(2)}" stroke="#cfd9e8" stroke-width="${(r * 0.088).toFixed(2)}" stroke-linecap="round" transform="rotate(${a})"/>`).join('')}
+      <circle r="${(rim * 0.25).toFixed(2)}" fill="#1a222e" stroke="#d3dcea" stroke-width="1.2"/>
+      <circle r="${(rim * 0.09).toFixed(2)}" fill="#d3dcea"/>
     </g>`;
+  const archR = K.arcR || (K.arch + 2.6);
   return `<svg viewBox="0 0 280 116" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs>
-      <linearGradient id="${uid}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col[0]}"/><stop offset="1" stop-color="${col[1]}"/></linearGradient>
-      <linearGradient id="${uid}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a5072"/><stop offset="1" stop-color="#0c131d"/></linearGradient>
+      <linearGradient id="${uid}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col[0]}"/><stop offset=".45" stop-color="${col[0]}"/><stop offset="1" stop-color="${col[1]}"/></linearGradient>
+      <linearGradient id="${uid}s" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".22"/><stop offset=".45" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+      <linearGradient id="${uid}g" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#45628a"/><stop offset=".48" stop-color="#182536"/><stop offset="1" stop-color="#070b11"/></linearGradient>
       <mask id="${uid}m"><rect width="280" height="116" fill="#fff"/>${K.ax.map(x => `<circle cx="${x}" cy="${K.wy}" r="${K.arch}" fill="#000"/>`).join('')}</mask>
     </defs>
-    <ellipse cx="142" cy="105.5" rx="124" ry="4.5" fill="rgba(0,0,0,.45)"/>
+    <ellipse cx="141" cy="105.4" rx="123" ry="4.3" fill="rgba(0,0,0,.48)"/>
     <g mask="url(#${uid}m)">
       <path d="${K.body}" fill="url(#${uid}b)"/>
+      <path d="${K.body}" fill="url(#${uid}s)"/>
       <path d="${K.shade}" fill="rgba(6,9,14,${K.shadeOp})"/>
-      <path d="${K.body}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1.2"/>
-      <path d="${K.hl}" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1.5" stroke-linecap="round"/>
-      ${K.spoiler ? `<path d="${K.spoiler}" fill="${col[1]}" stroke="rgba(255,255,255,.14)" stroke-width=".8"/>` : ''}
-      ${K.glass.map(g => `<path d="${g}" fill="url(#${uid}g)" stroke="rgba(255,255,255,.14)" stroke-width="1"/>`).join('')}
-      ${K.doors.map(d => `<path d="${d}" fill="none" stroke="rgba(0,0,0,.42)" stroke-width="1.3"/>`).join('')}
-      ${K.handles.map(([x, y]) => `<rect x="${x}" y="${y}" width="12" height="3.2" rx="1.6" fill="rgba(255,255,255,.42)"/>`).join('')}
-      ${K.rails ? `<path d="${K.rails}" fill="none" stroke="#9fb0c8" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>` : ''}
-      ${K.railFeet.map(([x1, y1, x2, y2]) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#9fb0c8" stroke-width="2" opacity=".85"/>`).join('')}
+      ${K.intake ? `<path d="${K.intake}" fill="rgba(7,11,17,.42)"/>` : ''}
+      ${K.skidF ? `<path d="${K.skidF}" fill="#c6d0dc" opacity=".92"/>` : ''}
+      ${K.skidR ? `<path d="${K.skidR}" fill="#c6d0dc" opacity=".9"/>` : ''}
+      <path d="${K.rocker}" fill="#0e131a" opacity=".95"/>
+      ${K.step ? `<rect x="${K.step[0]}" y="${K.step[1]}" width="${K.step[2]}" height="${K.step[3]}" rx="${(K.step[3] / 2).toFixed(1)}" fill="#c9d3df" opacity=".9"/>` : ''}
+      <path d="${K.body}" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.2"/>
+      <path d="${K.hl}" fill="none" stroke="rgba(0,0,0,.22)" stroke-width="3.2" stroke-linecap="round" transform="translate(0 1.8)"/>
+      <path d="${K.hl}" fill="none" stroke="rgba(255,255,255,.26)" stroke-width="1.6" stroke-linecap="round"/>
+      ${K.hl2 ? `<path d="${K.hl2}" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="2.6" stroke-linecap="round"/>` : ''}
+      <path d="${K.canopy}" fill="url(#${uid}g)" stroke="rgba(255,255,255,.18)" stroke-width="1"/>
+      <path d="${K.glint}" fill="rgba(190,220,255,.08)"/>
+      ${K.pillars.map(([x1, y1, x2, y2]) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#070b11" stroke-width="3" opacity=".94"/><line x1="${x1 + 1.4}" y1="${y1 + 1}" x2="${x2 + 1.4}" y2="${y2 - 1}" stroke="rgba(160,190,225,.16)" stroke-width=".8"/>`).join('')}
+      <path d="${K.belt}" fill="none" stroke="rgba(222,233,247,.5)" stroke-width="1.3" stroke-linecap="round"/>
+      ${K.spoiler ? `<path d="${K.spoiler}" fill="#0d1219" stroke="rgba(255,255,255,.14)" stroke-width=".8"/>` : ''}
+      ${K.doors.map(d => `<path d="${d}" fill="none" stroke="rgba(0,0,0,.42)" stroke-width="1.2"/>`).join('')}
+      ${K.handles.map(([x, y]) => `<rect x="${x}" y="${y}" width="11" height="2.8" rx="1.4" fill="rgba(235,242,250,.62)"/>`).join('')}
+      ${K.rails ? `<path d="${K.rails}" fill="none" stroke="#aab9cf" stroke-width="2.2" stroke-linecap="round" opacity=".88"/>` : ''}
+      ${K.railFeet.map(([x1, y1, x2, y2]) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#aab9cf" stroke-width="2.4" stroke-linecap="round" opacity=".88"/>`).join('')}
     </g>
-    ${K.fin ? `<path d="${K.fin}" fill="${col[1]}" stroke="rgba(255,255,255,.14)" stroke-width=".7"/>` : ''}
-    <path d="${K.mirror}" fill="${col[1]}" stroke="rgba(255,255,255,.2)" stroke-width=".8"/>
-    <path d="${K.head}" fill="#ffe2ad"/>
-    <path d="${K.tail}" fill="#ff5d5d"/>
+    ${K.arcs ? K.ax.map(cx => `<path d="M ${(cx - archR).toFixed(1)} ${K.wy} A ${archR} ${archR} 0 0 1 ${(cx + archR).toFixed(1)} ${K.wy}" fill="none" stroke="#0e131a" stroke-width="${K.arcW}" stroke-linecap="round"/>`).join('') : ''}
+    ${K.fin ? `<path d="${K.fin}" fill="${col[1]}" stroke="rgba(255,255,255,.16)" stroke-width=".7"/>` : ''}
+    <path d="${K.mirror}" fill="${col[1]}" stroke="rgba(255,255,255,.34)" stroke-width=".8"/>
+    <path d="${K.head}" fill="#fff2d2"/>
+    <path d="${K.tailBar}" fill="#ff3f3f"/>
+    <path d="${K.tailCore}" fill="none" stroke="#ffc6c6" stroke-width="1.2" opacity=".85" stroke-linecap="round"/>
+    ${K.leds.map(([x, y, w, hh]) => `<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="1" fill="#ff4d4d"/>`).join('')}
     ${wheel(K.ax[0])}${wheel(K.ax[1])}
   </svg>`;
 }
